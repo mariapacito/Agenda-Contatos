@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "nome": "Ana Silva",
+    "telefone": "(67) 99999-9999",
+    "email": "ana@email.com",
+    "categoria": "Pessoal"
+  },
+  {
+    "id": 2,
+    "nome": "Carlos Souza",
+    "telefone": "(67) 98888-7777",
+    "email": "carlos@empresa.com",
+    "categoria": "Profissional"
+  },
+  {
+    "id": 3,
+    "nome": "Mariana Lima",
+    "telefone": "(67) 97777-6666",
+    "email": "mariana@email.com",
+    "categoria": "Família"
+  },
+  {
+    "id": 4,
+    "nome": "Maria",
+    "telefone": "18996079392",
+    "email": "mariaclarapacito03@gmail.com",
+    "categoria": "Família"
+  }
+]

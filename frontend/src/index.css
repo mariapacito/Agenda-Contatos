@@ -1,0 +1,284 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --lilas: #8b6fd6;
+  --lilas-escuro: #6f52c0;
+  --lilas-claro: #efe9fb;
+  --rosa: #f48fb1;
+  --azul-claro: #e3f0fd;
+  --fundo: #f8f6fd;
+  --branco: #ffffff;
+  --texto: #2f2a3d;
+  --texto-suave: #6e6882;
+  --borda: #e3def0;
+  --sucesso: #2e9d6b;
+  --erro: #d6455d;
+}
+
+body {
+  font-family: "Poppins", Arial, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.cabecalho {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.cabecalho h1 {
+  font-size: 2rem;
+  color: var(--lilas-escuro);
+}
+
+.cabecalho p {
+  color: var(--texto-suave);
+  margin-top: 4px;
+}
+
+.mensagem {
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.mensagem-sucesso {
+  background: #e4f6ed;
+  color: var(--sucesso);
+  border: 1px solid #bfe8d3;
+}
+
+.mensagem-erro {
+  background: #fdebee;
+  color: var(--erro);
+  border: 1px solid #f6c5cd;
+}
+
+.conteudo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 850px) {
+  .conteudo {
+    grid-template-columns: 340px 1fr;
+  }
+}
+
+.painel {
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(111, 82, 192, 0.08);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulario h2 {
+  font-size: 1.2rem;
+  color: var(--lilas-escuro);
+}
+
+.formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+input,
+select {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  border: 1.5px solid var(--borda);
+  border-radius: 12px;
+  background: var(--branco);
+  color: var(--texto);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--lilas);
+  box-shadow: 0 0 0 3px var(--lilas-claro);
+}
+
+.erro-campo {
+  color: var(--erro);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.formulario-botoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.botao {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s;
+}
+
+.botao:hover {
+  transform: translateY(-1px);
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.botao-principal {
+  background: var(--lilas);
+  color: var(--branco);
+  flex: 1;
+}
+
+.botao-principal:hover {
+  background: var(--lilas-escuro);
+}
+
+.botao-secundario {
+  background: var(--lilas-claro);
+  color: var(--lilas-escuro);
+}
+
+.botao-editar {
+  background: var(--azul-claro);
+  color: #2b6cb0;
+  padding: 8px 14px;
+}
+
+.botao-excluir {
+  background: #fdebee;
+  color: var(--erro);
+  padding: 8px 14px;
+}
+
+.busca input {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.aviso {
+  text-align: center;
+  color: var(--texto-suave);
+  padding: 32px 8px;
+}
+
+.contador {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  margin-bottom: 10px;
+}
+
+.lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: #fdfcff;
+  flex-wrap: wrap;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lilas), var(--rosa));
+  color: var(--branco);
+  font-weight: 700;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card-info {
+  flex: 1;
+  min-width: 180px;
+}
+
+.card-info h3 {
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.card-info p {
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+  word-break: break-word;
+}
+
+.card-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-pessoal {
+  background: var(--lilas-claro);
+  color: var(--lilas-escuro);
+}
+
+.badge-profissional {
+  background: var(--azul-claro);
+  color: #2b6cb0;
+}
+
+.badge-familia {
+  background: #fde7f0;
+  color: #c2386f;
+}
+
+.badge-outros {
+  background: #eeeeee;
+  color: #555555;
+}
