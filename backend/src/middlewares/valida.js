@@ -1,6 +1,8 @@
-export function valida(schema) {
+import { AppError } from "../errors/AppError.js";
+
+export function valida(schema, origem = "body") {
   return (req, res, next) => {
-    const resultado = schema.safeParse(req.body);
+    const resultado = schema.safeParse(req[origem]);
 
     if (!resultado.success) {
       const detalhes = resultado.error.issues.map((problema) => ({
@@ -8,13 +10,10 @@ export function valida(schema) {
         mensagem: problema.message,
       }));
 
-      return res.status(400).json({
-        erro: "Dados inválidos",
-        detalhes,
-      });
+      return next(new AppError(400, "VALIDATION_ERROR", "Dados inválidos", detalhes));
     }
 
-    req.body = resultado.data;
+    req[origem] = resultado.data; 
     next();
   };
 }

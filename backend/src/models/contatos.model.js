@@ -1,40 +1,40 @@
-import { lerDados, salvarDados } from "../db.js";
+import { prisma } from "../db.js";
 
-export async function findAll() {
-  return await lerDados();
+export async function findAll({ nome, categoria, sort, order, page, limit }) {
+  const where = { deletedAt: null };
+
+  if (nome) {
+    where.nome = { contains: nome, mode: "insensitive" };
+  }
+  if (categoria) {
+    where.categoria = categoria;
+  }
+
+  const [itens, total] = await Promise.all([
+    prisma.contato.findMany({
+      where,
+      orderBy: { [sort]: order },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.contato.count({ where }),
+  ]);
+
+  return { itens, total };
 }
+
 export async function findById(id) {
-  const contatos = await lerDados();
-  return contatos.find((contato) => contato.id === id);
+  return await prisma.contato.findFirst({ where: { id, deletedAt: null } });
 }
 
 export async function create(data) {
-  const contatos = await lerDados();
-  contatos.push(data);
-  await salvarDados(contatos);
-  return data;
+  return await prisma.contato.create({ data });
 }
+
 export async function update(id, data) {
-  const contatos = await lerDados();
-  const posicao = contatos.findIndex((contato) => contato.id === id);
-
-  if (posicao === -1) {
-    return null;
-  }
-
-  contatos[posicao] = { ...data, id };
-  await salvarDados(contatos);
-  return contatos[posicao];
+  return await prisma.contato.update({ where: { id }, data });
 }
 
 export async function remove(id) {
-  const contatos = await lerDados();
-  const restantes = contatos.filter((contato) => contato.id !== id);
-
-  if (restantes.length === contatos.length) {
-    return false; 
-  }
-
-  await salvarDados(restantes);
-  return true;
+  await prisma.contato.update({ where: { id }, data: { deletedAt: new Date() } });
 }

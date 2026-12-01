@@ -1,71 +1,50 @@
 import * as contatosModel from "../models/contatos.model.js";
+import { toContatoDTO } from "../dtos/contato.dto.js";
+import { AppError } from "../errors/AppError.js";
 
-function criarErro(status, mensagem) {
-  const erro = new Error(mensagem);
-  erro.status = status;
-  return erro;
-}
-export async function listar(nome) {
-  const contatos = await contatosModel.findAll();
-
-  if (!nome) {
-    return contatos;
+function validarId(id) {
+  if (!/^[a-f0-9]{24}$/i.test(id)) {
+    throw new AppError(400, "VALIDATION_ERROR", "ID inválido");
   }
+}
 
-  const termo = String(nome).trim().toLowerCase();
-  return contatos.filter((contato) =>
-    contato.nome.toLowerCase().includes(termo)
-  );
+export async function listar(query) {
+  const { itens, total } = await contatosModel.findAll(query);
+
+  return {
+    data: itens.map(toContatoDTO),
+    meta: {
+      total,
+      page: query.page,
+      limit: query.limit,
+      totalPages: Math.ceil(total / query.limit),
+    },
+  };
 }
 
 export async function buscarPorId(id) {
-  if (!Number.isInteger(id)) {
-    throw criarErro(400, "ID inválido");
-  }
-
+  validarId(id);
   const contato = await contatosModel.findById(id);
 
   if (!contato) {
-    throw criarErro(404, "Contato não encontrado");
+    throw new AppError(404, "NOT_FOUND", "Contato não encontrado");
   }
 
-  return contato;
+  return toContatoDTO(contato);
 }
+
 export async function cadastrar(dados) {
-  const contatos = await contatosModel.findAll();
-
-  let novoId = 1;
-  if (contatos.length > 0) {
-    const ids = contatos.map((contato) => contato.id);
-    novoId = Math.max(...ids) + 1;
-  }
-
-  const novoContato = { id: novoId, ...dados };
-  return await contatosModel.create(novoContato);
+  const criado = await contatosModel.create(dados);
+  return toContatoDTO(criado);
 }
 
 export async function atualizar(id, dados) {
-  if (!Number.isInteger(id)) {
-    throw criarErro(400, "ID inválido");
-  }
-
+  await buscarPorId(id); 
   const atualizado = await contatosModel.update(id, dados);
-
-  if (!atualizado) {
-    throw criarErro(404, "Contato não encontrado");
-  }
-
-  return atualizado;
+  return toContatoDTO(atualizado);
 }
 
 export async function excluir(id) {
-  if (!Number.isInteger(id)) {
-    throw criarErro(400, "ID inválido");
-  }
-
-  const removido = await contatosModel.remove(id);
-
-  if (!removido) {
-    throw criarErro(404, "Contato não encontrado");
-  }
+  await buscarPorId(id); 
+  await contatosModel.remove(id);
 }
