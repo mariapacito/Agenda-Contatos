@@ -1,46 +1,46 @@
 import { useState, useEffect } from "react";
-import {
-  listarContatos,
-  pesquisarContatos,
-  criarContato,
-  atualizarContato,
-  excluirContato,
-} from "./api.js";
+import { apiObter, apiPost, apiPut, apiExcluir } from "./api.js";
+import { filtrarContatos } from "./utils/contatos.js";
 import FormularioContato from "./components/FormularioContato.jsx";
 import ListaContatos from "./components/ListaContatos.jsx";
+import Busca from "./components/Busca.jsx";
 
 function App() {
-
-    const [contatos, setContatos] = useState([]); 
-  const [carregando, setCarregando] = useState(true); 
-  const [erro, setErro] = useState(""); 
-  const [sucesso, setSucesso] = useState(""); 
-  const [busca, setBusca] = useState(""); 
-  const [contatoEmEdicao, setContatoEmEdicao] = useState(null); 
-
-  async function carregarContatos() {
-    try {
-      setCarregando(true);
-      setErro("");
-
-      let dados;
-      if (busca.trim() === "") {
-        dados = await listarContatos();
-      } else {
-        dados = await pesquisarContatos(busca.trim());
-      }
-
-      setContatos(dados);
-    } catch (e) {
-      setErro(e.message);
-    } finally {
-      setCarregando(false);
-    }
-  }
+  const [contatos, setContatos] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
+  const [busca, setBusca] = useState("");
+  const [contatoEmEdicao, setContatoEmEdicao] = useState(null);
+  const [processando, setProcessando] = useState(false); 
 
   useEffect(() => {
-    carregarContatos();
-  }, [busca]);
+    const controller = new AbortController();
+
+    async function carregar() {
+      try {
+        setCarregando(true);
+        setErro("");
+
+        const resposta = await apiObter("/contatos?limit=100", controller.signal);
+        const itens = resposta.data; 
+        setContatos(itens);
+      } catch (e) {
+        if (e.name === "AbortError") {
+          return;
+        }
+        setErro(e.message);
+      } finally {
+        if (!controller.signal.aborted) {
+          setCarregando(false);
+        }
+      }
+    }
+
+    carregar();
+
+    return () => controller.abort();
+  }, []);
 
   function mostrarSucesso(mensagem) {
     setSucesso(mensagem);
@@ -49,22 +49,28 @@ function App() {
 
   async function salvarContato(dados) {
     try {
+      setProcessando(true);
       setErro("");
 
       if (contatoEmEdicao) {
-        await atualizarContato(contatoEmEdicao.id, dados);
-        mostrarSucesso("Contato atualizado com sucesso!");
+        const atualizado = await apiPut(`/contatos/${contatoEmEdicao._id}`, dados);
+        setContatos((atual) =>
+          atual.map((c) => (c._id === atualizado._id ? atualizado : c))
+        );
         setContatoEmEdicao(null);
+        mostrarSucesso("Contato atualizado com sucesso!");
       } else {
-        await criarContato(dados);
+        const criado = await apiPost("/contatos", dados);
+        setContatos((atual) => [...atual, criado]);
         mostrarSucesso("Contato cadastrado com sucesso!");
       }
 
-      await carregarContatos(); 
       return true;
     } catch (e) {
       setErro(e.message);
       return false;
+    } finally {
+      setProcessando(false);
     }
   }
 
@@ -75,29 +81,34 @@ function App() {
     }
 
     try {
+      setProcessando(true);
       setErro("");
-      await excluirContato(contato.id);
 
-      if (contatoEmEdicao && contatoEmEdicao.id === contato.id) {
+      await apiExcluir(`/contatos/${contato._id}`);
+      setContatos((atual) => atual.filter((c) => c._id !== contato._id));
+
+      if (contatoEmEdicao && contatoEmEdicao._id === contato._id) {
         setContatoEmEdicao(null);
       }
-
       mostrarSucesso("Contato excluído com sucesso!");
-      await carregarContatos();
     } catch (e) {
       setErro(e.message);
+    } finally {
+      setProcessando(false);
     }
   }
 
   function editar(contato) {
     setContatoEmEdicao(contato);
-    window.scrollTo({ top: 0, behavior: "smooth" }); 
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  const contatosFiltrados = filtrarContatos(contatos, busca);
 
   return (
     <div className="app">
       <header className="cabecalho">
-        <h1>Agenda de Contatos</h1>
+        <h1>📒 Agenda de Contatos</h1>
         <p>Organize seus contatos pessoais e profissionais em um só lugar.</p>
       </header>
 
@@ -110,26 +121,21 @@ function App() {
             contatoEmEdicao={contatoEmEdicao}
             onSalvar={salvarContato}
             onCancelar={() => setContatoEmEdicao(null)}
+            salvando={processando}
           />
         </section>
 
         <section className="painel">
-          <div className="busca">
-            <input
-              type="search"
-              placeholder="🔍 Buscar contato pelo nome..."
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-            />
-          </div>
+          <Busca valor={busca} onMudar={setBusca} />
 
           {carregando ? (
             <p className="aviso">Carregando contatos...</p>
           ) : (
             <ListaContatos
-              contatos={contatos}
+              contatos={contatosFiltrados}
               onEditar={editar}
               onExcluir={excluir}
+              desabilitado={processando}
             />
           )}
         </section>
