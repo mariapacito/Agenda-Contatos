@@ -1,64 +1,73 @@
-const API_URL = "http://localhost:3000/api/contatos";
+const BASE_URL = "http://localhost:3000/api/v1";
 
-async function requisicao(url, opcoes) {
-  let response;
+const MENSAGENS_STATUS = {
+  400: "Dados inválidos. Confira os campos.",
+  404: "Item não encontrado.",
+  500: "Erro no servidor. Tente novamente mais tarde.",
+};
+
+async function requisicao(caminho, opcoes = {}) {
+  let resposta;
 
   try {
-    response = await fetch(url, opcoes);
+    resposta = await fetch(`${BASE_URL}${caminho}`, opcoes);
   } catch (erro) {
+    if (erro.name === "AbortError") {
+      throw erro;
+    }
     throw new Error("Não foi possível conectar à API. O backend está rodando?");
   }
 
-  if (response.status === 204) {
+
+  if (resposta.status === 204) {
     return null;
   }
 
-  const dados = await response.json();
+  let corpo = null;
+  try {
+    corpo = await resposta.json();
+  } catch (erro) {
+    corpo = null; 
+  }
 
-  if (!response.ok) {
-    let mensagem = dados.erro || "Erro na requisição";
+  if (!resposta.ok) {
+    let mensagem =
+      MENSAGENS_STATUS[resposta.status] || corpo?.message || `Erro ${resposta.status}`;
 
-    if (dados.detalhes) {
-      const lista = dados.detalhes.map((d) => d.mensagem).join(", ");
-      mensagem = `${mensagem}: ${lista}`;
+    if (resposta.status === 400 && corpo?.message) {
+      mensagem = corpo.message;
+      if (corpo.details?.length > 0) {
+        mensagem += ": " + corpo.details.map((d) => d.mensagem).join("; ");
+      }
     }
 
     throw new Error(mensagem);
   }
 
-  return dados;
+  return corpo;
 }
 
-export async function listarContatos() {
-  return await requisicao(API_URL);
+export async function apiObter(caminho, signal) {
+  return await requisicao(caminho, { signal });
 }
 
-export async function buscarContato(id) {
-  return await requisicao(`${API_URL}/${id}`);
-}
-
-export async function pesquisarContatos(nome) {
-  return await requisicao(`${API_URL}?nome=${encodeURIComponent(nome)}`);
-}
-
-export async function criarContato(dados) {
-  return await requisicao(API_URL, {
+export async function apiPost(caminho, dados) {
+  return await requisicao(caminho, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dados),
   });
 }
 
-export async function atualizarContato(id, dados) {
-  return await requisicao(`${API_URL}/${id}`, {
+
+export async function apiPut(caminho, dados) {
+  return await requisicao(caminho, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dados),
   });
 }
 
-export async function excluirContato(id) {
-  return await requisicao(`${API_URL}/${id}`, {
-    method: "DELETE",
-  });
+export async function apiExcluir(caminho) {
+  return await requisicao(caminho, { method: "DELETE" });
 }
