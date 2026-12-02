@@ -5,23 +5,24 @@
 }
 
 :root {
-  --lilas: #8b6fd6;
-  --lilas-escuro: #6f52c0;
-  --lilas-claro: #efe9fb;
-  --rosa: #f48fb1;
-  --azul-claro: #e3f0fd;
-  --fundo: #f8f6fd;
+  --rosa: #f4a6c0;            
+  --rosa-escuro: #d97ba0;     
+  --rosa-claro: #fde8f0;      
+  --rosa-chiclete: #f9c9db;   
+  --pessego: #fde2d9;        
+  --fundo: #fff5f8;           
   --branco: #ffffff;
-  --texto: #2f2a3d;
-  --texto-suave: #6e6882;
-  --borda: #e3def0;
-  --sucesso: #2e9d6b;
-  --erro: #d6455d;
+  --texto: #5a3a47;          
+  --texto-suave: #9b7585;
+  --borda: #f5d3e0;
+  --sucesso: #4f9d7a;
+  --erro: #d9546f;
 }
 
 body {
   font-family: "Poppins", Arial, sans-serif;
-  background: var(--fundo);
+  background: linear-gradient(180deg, #fff0f6 0%, var(--fundo) 40%);
+  background-attachment: fixed;
   color: var(--texto);
   min-height: 100vh;
 }
@@ -39,7 +40,7 @@ body {
 
 .cabecalho h1 {
   font-size: 2rem;
-  color: var(--lilas-escuro);
+  color: var(--rosa-escuro);
 }
 
 .cabecalho p {
@@ -49,21 +50,21 @@ body {
 
 .mensagem {
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 14px;
   margin-bottom: 16px;
   font-weight: 500;
 }
 
 .mensagem-sucesso {
-  background: #e4f6ed;
+  background: #e8f6ef;
   color: var(--sucesso);
-  border: 1px solid #bfe8d3;
+  border: 1px solid #c6e8d7;
 }
 
 .mensagem-erro {
-  background: #fdebee;
+  background: #fde9ee;
   color: var(--erro);
-  border: 1px solid #f6c5cd;
+  border: 1px solid #f7c8d3;
 }
 
 .conteudo {
@@ -82,9 +83,9 @@ body {
 .painel {
   background: var(--branco);
   border: 1px solid var(--borda);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 20px;
-  box-shadow: 0 4px 16px rgba(111, 82, 192, 0.08);
+  box-shadow: 0 6px 18px rgba(244, 166, 192, 0.18);
 }
 
 .formulario {
@@ -95,7 +96,7 @@ body {
 
 .formulario h2 {
   font-size: 1.2rem;
-  color: var(--lilas-escuro);
+  color: var(--rosa-escuro);
 }
 
 .formulario label {
@@ -112,17 +113,21 @@ select {
   font-size: 0.95rem;
   padding: 10px 12px;
   border: 1.5px solid var(--borda);
-  border-radius: 12px;
-  background: var(--branco);
+  border-radius: 14px;
+  background: #fffafc;
   color: var(--texto);
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+input::placeholder {
+  color: #c9a8b7;
+}
+
 input:focus,
 select:focus {
-  border-color: var(--lilas);
-  box-shadow: 0 0 0 3px var(--lilas-claro);
+  border-color: var(--rosa);
+  box-shadow: 0 0 0 3px var(--rosa-claro);
 }
 
 .erro-campo {
@@ -143,7 +148,7 @@ select:focus {
   font-weight: 600;
   padding: 10px 18px;
   border: none;
-  border-radius: 12px;
+  border-radius: 14px;
   cursor: pointer;
   transition: transform 0.1s, background 0.2s;
 }
@@ -155,31 +160,36 @@ select:focus {
 .botao:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
 
 .botao-principal {
-  background: var(--lilas);
+  background: var(--rosa);
   color: var(--branco);
   flex: 1;
 }
 
 .botao-principal:hover {
-  background: var(--lilas-escuro);
+  background: var(--rosa-escuro);
 }
 
 .botao-secundario {
-  background: var(--lilas-claro);
-  color: var(--lilas-escuro);
+  background: var(--rosa-claro);
+  color: var(--rosa-escuro);
+}
+
+.botao-secundario:hover {
+  background: var(--rosa-chiclete);
 }
 
 .botao-editar {
-  background: var(--azul-claro);
-  color: #2b6cb0;
+  background: var(--pessego);
+  color: #c46a57;
   padding: 8px 14px;
 }
 
 .botao-excluir {
-  background: #fdebee;
+  background: var(--rosa-claro);
   color: var(--erro);
   padding: 8px 14px;
 }
@@ -214,16 +224,22 @@ select:focus {
   gap: 14px;
   padding: 14px;
   border: 1px solid var(--borda);
-  border-radius: 16px;
-  background: #fdfcff;
+  border-radius: 18px;
+  background: #fffafc;
   flex-wrap: wrap;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 6px 16px rgba(244, 166, 192, 0.25);
+  transform: translateY(-1px);
 }
 
 .avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--lilas), var(--rosa));
+  background: linear-gradient(135deg, #f7b6cc, #f9d0c4);
   color: var(--branco);
   font-weight: 700;
   font-size: 1.2rem;
@@ -264,21 +280,21 @@ select:focus {
 }
 
 .badge-pessoal {
-  background: var(--lilas-claro);
-  color: var(--lilas-escuro);
+  background: #fde1ec;
+  color: #c65b86;
 }
 
 .badge-profissional {
-  background: var(--azul-claro);
-  color: #2b6cb0;
+  background: #fbd5d5;
+  color: #b9545a;
 }
 
 .badge-familia {
-  background: #fde7f0;
-  color: #c2386f;
+  background: #fdddd0;
+  color: #c0674c;
 }
 
 .badge-outros {
-  background: #eeeeee;
-  color: #555555;
+  background: #f3e3ea;
+  color: #8f6878;
 }
