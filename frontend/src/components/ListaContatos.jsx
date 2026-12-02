@@ -1,6 +1,6 @@
 import ContatoItem from "./ContatoItem.jsx";
 
-function ListaContatos({ contatos, onEditar, onExcluir }) {
+function ListaContatos({ contatos, onEditar, onExcluir, desabilitado }) {
   if (contatos.length === 0) {
     return <p className="aviso">Nenhum contato encontrado. Cadastre o primeiro! 📭</p>;
   }
@@ -12,13 +12,16 @@ function ListaContatos({ contatos, onEditar, onExcluir }) {
       </p>
 
       <ul className="lista">
-        {}
+        {
+          
+        }
         {contatos.map((contato) => (
           <ContatoItem
-            key={contato.id}
+            key={contato._id}
             contato={contato}
             onEditar={onEditar}
             onExcluir={onExcluir}
+            desabilitado={desabilitado}
           />
         ))}
       </ul>

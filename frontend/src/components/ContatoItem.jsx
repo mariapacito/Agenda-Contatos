@@ -5,7 +5,7 @@ const classesCategoria = {
   Outros: "outros",
 };
 
-function ContatoItem({ contato, onEditar, onExcluir }) {
+function ContatoItem({ contato, onEditar, onExcluir, desabilitado }) {
   const inicial = contato.nome.charAt(0).toUpperCase();
 
   return (
@@ -22,10 +22,18 @@ function ContatoItem({ contato, onEditar, onExcluir }) {
       </div>
 
       <div className="card-acoes">
-        <button className="botao botao-editar" onClick={() => onEditar(contato)}>
+        <button
+          className="botao botao-editar"
+          onClick={() => onEditar(contato)}
+          disabled={desabilitado}
+        >
           Editar
         </button>
-        <button className="botao botao-excluir" onClick={() => onExcluir(contato)}>
+        <button
+          className="botao botao-excluir"
+          onClick={() => onExcluir(contato)}
+          disabled={desabilitado}
+        >
           Excluir
         </button>
       </div>
