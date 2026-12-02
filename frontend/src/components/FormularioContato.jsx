@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-
-const categorias = ["Pessoal", "Profissional", "Família", "Outros"];
+import { CATEGORIAS, validarContato, formatarTelefone } from "../utils/contatos.js";
 
 const formularioVazio = {
   nome: "",
@@ -9,10 +8,9 @@ const formularioVazio = {
   categoria: "Pessoal",
 };
 
-function FormularioContato({ contatoEmEdicao, onSalvar, onCancelar }) {
+function FormularioContato({ contatoEmEdicao, onSalvar, onCancelar, salvando }) {
   const [dados, setDados] = useState(formularioVazio);
   const [errosCampos, setErrosCampos] = useState({});
-  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
     if (contatoEmEdicao) {
@@ -32,35 +30,24 @@ function FormularioContato({ contatoEmEdicao, onSalvar, onCancelar }) {
     setDados({ ...dados, [e.target.name]: e.target.value });
   }
 
-  function validar() {
-    const erros = {};
-
-    if (dados.nome.trim().length < 2) {
-      erros.nome = "O nome deve ter pelo menos 2 caracteres.";
-    }
-    if (dados.telefone.trim().length < 8) {
-      erros.telefone = "O telefone deve ter pelo menos 8 caracteres.";
-    }
-    if (!dados.email.includes("@") || !dados.email.includes(".")) {
-      erros.email = "Digite um e-mail válido.";
-    }
-
-    return erros;
-  }
-
   async function aoEnviar(e) {
-    e.preventDefault(); 
+    e.preventDefault();
 
-    const erros = validar();
+    const erros = validarContato(dados);
     setErrosCampos(erros);
 
     if (Object.keys(erros).length > 0) {
-      return; 
+      return;
     }
 
-    setSalvando(true);
-    const ok = await onSalvar(dados);
-    setSalvando(false);
+    const payload = {
+      nome: dados.nome.trim(),
+      telefone: formatarTelefone(dados.telefone),
+      email: dados.email.trim(),
+      categoria: dados.categoria,
+    };
+
+    const ok = await onSalvar(payload);
 
     if (ok && !contatoEmEdicao) {
       setDados(formularioVazio);
@@ -112,7 +99,7 @@ function FormularioContato({ contatoEmEdicao, onSalvar, onCancelar }) {
       <label>
         Categoria
         <select name="categoria" value={dados.categoria} onChange={aoMudar}>
-          {categorias.map((categoria) => (
+          {CATEGORIAS.map((categoria) => (
             <option key={categoria} value={categoria}>
               {categoria}
             </option>
