@@ -20,7 +20,9 @@ const contatos = [
 
 async function main() {
   await prisma.contato.deleteMany();
-  const resultado = await prisma.contato.createMany({ data: contatos });
+const resultado = await prisma.contato.createMany({
+  data: contatos.map((contato) => ({ ...contato, deletedAt: null })),
+});
   console.log(`Seed concluído: ${resultado.count} contatos criados.`);
 }
 

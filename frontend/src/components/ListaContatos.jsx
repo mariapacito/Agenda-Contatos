@@ -12,9 +12,7 @@ function ListaContatos({ contatos, onEditar, onExcluir, desabilitado }) {
       </p>
 
       <ul className="lista">
-        {
-          
-        }
+        {}
         {contatos.map((contato) => (
           <ContatoItem
             key={contato._id}

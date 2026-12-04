@@ -26,6 +26,7 @@ const contatoSchema = z.object({
 export const criarContatoSchema = contatoSchema; 
 export const atualizarContatoSchema = contatoSchema; 
 
+
 export const listarContatosQuerySchema = z.object({
   page: z.coerce
     .number({ message: "page deve ser um número" })

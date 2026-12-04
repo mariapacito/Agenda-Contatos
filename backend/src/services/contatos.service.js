@@ -14,7 +14,7 @@ export async function listar(query) {
   return {
     data: itens.map(toContatoDTO),
     meta: {
-      total,
+      total, 
       page: query.page,
       limit: query.limit,
       totalPages: Math.ceil(total / query.limit),
@@ -34,7 +34,7 @@ export async function buscarPorId(id) {
 }
 
 export async function cadastrar(dados) {
-  const criado = await contatosModel.create(dados);
+  const criado = await contatosModel.create(dados); 
   return toContatoDTO(criado);
 }
 

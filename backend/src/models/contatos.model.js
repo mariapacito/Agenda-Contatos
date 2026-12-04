@@ -1,14 +1,20 @@
 import { prisma } from "../db.js";
 
+const ativo = {
+  OR: [{ deletedAt: null }, { deletedAt: { isSet: false } }],
+};
+
 export async function findAll({ nome, categoria, sort, order, page, limit }) {
-  const where = { deletedAt: null };
+  const filtros = [ativo];
 
   if (nome) {
-    where.nome = { contains: nome, mode: "insensitive" };
+    filtros.push({ nome: { contains: nome, mode: "insensitive" } });
   }
   if (categoria) {
-    where.categoria = categoria;
+    filtros.push({ categoria });
   }
+
+  const where = { AND: filtros };
 
   const [itens, total] = await Promise.all([
     prisma.contato.findMany({
@@ -24,11 +30,11 @@ export async function findAll({ nome, categoria, sort, order, page, limit }) {
 }
 
 export async function findById(id) {
-  return await prisma.contato.findFirst({ where: { id, deletedAt: null } });
+  return await prisma.contato.findFirst({ where: { AND: [{ id }, ativo] } });
 }
 
 export async function create(data) {
-  return await prisma.contato.create({ data });
+  return await prisma.contato.create({ data: { ...data, deletedAt: null } });
 }
 
 export async function update(id, data) {

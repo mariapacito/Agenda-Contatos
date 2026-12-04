@@ -18,7 +18,6 @@ async function requisicao(caminho, opcoes = {}) {
     throw new Error("Não foi possível conectar à API. O backend está rodando?");
   }
 
-
   if (resposta.status === 204) {
     return null;
   }
@@ -58,7 +57,6 @@ export async function apiPost(caminho, dados) {
     body: JSON.stringify(dados),
   });
 }
-
 
 export async function apiPut(caminho, dados) {
   return await requisicao(caminho, {
